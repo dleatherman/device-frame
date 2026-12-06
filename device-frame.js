@@ -14,17 +14,28 @@ class DeviceFrame extends HTMLElement {
 
 	static style = `
 :host {
+	display: block;
+	container-type: inline-size;
+	contain-intrinsic-inline-size: var(--df-intrinsic-width, 20rem);
+
+	--df-device-width: 390;
+	--df-u: calc(100cqi / var(--df-device-width));
+
 	--df-aspect-ratio: var(--df-ar, 9/19.25);
-	--df-camera-size: var(--df-camera, .8rem);
+	--df-camera-size: var(--df-camera, calc(16 * var(--df-u)));
+	--df-border-width: var(--df-internal-border-width, max(2px, calc(8 * var(--df-u))));
 	--df-internal-bg: var(--df-background, transparent);
 	--df-internal-fg: var(--df-foreground, inherit);
-	--df-internal-border: var(--df-internal-border-width, .4rem) solid var(--df-internal-fg);
+	--df-internal-border: var(--df-border-width) solid var(--df-internal-fg);
 	--df-island-bg: var(--df-background, #111);
+	--df-island-width: calc(110 * var(--df-u));
+	--df-icon-height: 14;
+	--df-status-font-size: max(7px, calc(18 * var(--df-u)));
 	--df-outer-bezel: var(--df-bezel, 0);
 	--df-internal-shadow-hsl: var(--df-shadow-hsl, 0deg 0% 75%);
 	--df-padding-start: var(--df-padding, 0);
 	--df-padding-end: var(--df-padding, 0);
-	--df-radius-outer: var(--df-radius, 3rem);
+	--df-radius-outer: var(--df-radius, calc(58 * var(--df-u)));
 	--df-font-family: system-ui, sans-serif;
 }
 :host([${DeviceFrame.attrs.mode}="light"]) {
@@ -34,21 +45,23 @@ class DeviceFrame extends HTMLElement {
 :host([${DeviceFrame.attrs.mode}="dark"]) {
 	--df-internal-bg: var(--df-background, #222);
 	--df-internal-fg: var(--df-foreground, #fff);
-	--df-internal-border: var(--df-internal-border-width, .4rem) solid var(--df-island-bg);
+	--df-internal-border: var(--df-border-width) solid var(--df-island-bg);
 	--df-internal-shadow-hsl: var(--df-shadow-hsl, 0deg 0% 25%);
 	--df-island-bg: var(--df-background, #111);
 }
 :host([${DeviceFrame.attrs.padded}]) {
-	--df-padding-start: 3rem;
-	--df-padding-end: 1rem;
+	--df-padding-start: calc(58 * var(--df-u));
+	--df-padding-end: calc(20 * var(--df-u));
 }
 :host([${DeviceFrame.attrs.padded}=top]) {
 	--df-padding-end: 0;
 }
-:host([${DeviceFrame.attrs.model}="pixel"]) .device {
-	--df-aspect-ratio: 9/19.5;
-	--df-camera-size: 1.2rem;
-	--df-radius-outer: var(--df-radius, 3.35rem);
+:host([${DeviceFrame.attrs.model}="pixel"]) {
+	--df-device-width: 412;
+	--df-aspect-ratio: var(--df-ar, 9/19.5);
+	--df-camera-size: var(--df-camera, calc(24 * var(--df-u)));
+	--df-radius-outer: var(--df-radius, calc(69 * var(--df-u)));
+	--df-icon-height: 16;
 }
 .device {
 	aspect-ratio: var(--df-aspect-ratio);
@@ -60,16 +73,13 @@ class DeviceFrame extends HTMLElement {
 	font-family: var(--df-font-family);
 	font-size: 1rem;
 	font-weight: 400;
-	grid-template-areas: "hed-left hed-center hed-right"
-	"screen screen screen";
-	grid-template-columns: 1fr 1fr 1fr;
+	grid-template-columns: 100%;
 	grid-template-rows: auto 1fr;
 	overflow: hidden;
 	position: relative;
 }
 :host([${DeviceFrame.attrs.shadow}]) .device {
 	/* via https://www.joshwcomeau.com/shadow-palette/ */
-	border: var(--df-internal-border);
 	box-shadow: 0px 0.3px 0.5px hsl(var(--df-internal-shadow-hsl) / 0),
 		0.1px 2.4px 3.6px hsl(var(--df-internal-shadow-hsl) / 0.07),
 		0.1px 4.3px 6.5px hsl(var(--df-internal-shadow-hsl) / 0.14),
@@ -77,48 +87,62 @@ class DeviceFrame extends HTMLElement {
 		0.3px 10.6px 15.9px hsl(var(--df-internal-shadow-hsl) / 0.29),
 		0.5px 16.5px 24.8px hsl(var(--df-internal-shadow-hsl) / 0.36);
 }
+.hed {
+	align-items: center;
+	display: grid;
+	font-size: var(--df-status-font-size);
+	font-variant-numeric: tabular-nums;
+	font-weight: 500;
+	grid-column: 1 / -1;
+	grid-row: 1;
+	grid-template-columns: 1fr auto 1fr;
+	line-height: 1;
+	text-align: center;
+	z-index: 1;
+}
+.hed-left,
+.hed-right {
+	display: flex;
+	justify-content: center;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+}
+.hed-right svg {
+	display: block;
+	height: calc(var(--df-icon-height) * var(--df-u));
+	max-width: 100%;
+	width: auto;
+}
 :host([${DeviceFrame.attrs.statusbar}]) .hed-left,
 :host([${DeviceFrame.attrs.statusbar}]) .hed-right {
-	display: none;
+	visibility: hidden;
 }
 :host([${DeviceFrame.attrs.statusbar}="none"]) .hed {
 	display: none;
 }
-:host([${DeviceFrame.attrs.statusbar}]) .hed {
-	grid-area: hed-center;
-	grid-template-columns: auto;
+@container (width < 150px) {
+	.hed-left,
+	.hed-right {
+		visibility: hidden;
+	}
 }
-:host([${DeviceFrame.attrs.statusbar}]) .hed-island {
-	grid-area: 1 / 1 / 1 / 1;
-}
-.hed {
+.hed-island {
 	align-items: center;
-	display: grid;
-	grid-area: 1 / hed-left / 1 / hed-right;
-	grid-template-columns: 1fr 1fr 1fr;
-	font-size: 1rem;
-	font-weight: 500;
-	max-height: 3.6rem;
-	text-align: center;
-	z-index: 1;
+	box-sizing: border-box;
+	background: var(--df-island-bg);
+	border-radius: 999px;
+	display: flex;
+	justify-content: flex-end;
+	margin-block: var(--df-camera-size);
+	padding: calc(var(--df-camera-size) * .5) calc(var(--df-camera-size) * .75);
+	width: var(--df-island-width);
 }
 .pixel .hed-island {
 	background: transparent;
 	justify-content: center;
 	padding: 0;
 	width: auto;
-}
-.hed-island {
-	align-items: center;
-	box-sizing: border-box;
-	background: var(--df-island-bg);
-	border-radius: 3rem;
-	display: flex;
-	justify-content: flex-end;
-	margin-block: var(--df-camera-size);
-	margin-inline: auto;
-	padding: calc(var(--df-camera-size) * .5) calc(var(--df-camera-size) * .75);
-	width: 85%;
 }
 .hed-island::after {
 	background-color: var(--df-island-bg);
@@ -131,25 +155,16 @@ class DeviceFrame extends HTMLElement {
 	z-index: 1;
 }
 .main {
-	border-radius: calc(var(--df-radius-outer) - .75rem);
-	grid-area: hed-left / hed-left / footer / span 3;
+	border-radius: max(0px, calc(var(--df-radius-outer) - var(--df-border-width)));
+	grid-column: 1 / -1;
+	grid-row: 1 / -1;
+	min-height: 0;
 	overflow: auto;
 	padding: var(--df-padding-start) var(--df-outer-bezel) var(--df-padding-end);
 	scrollbar-width: none;
 }
 .main::-webkit-scrollbar {
-  height: 0.4rem;
-  width: 0.4rem;
-  display: none;
-}
-.main::-webkit-scrollbar-thumb {
-  background-color: var(--df-internal-fg);
-  border-radius: 0.4rem;
-  border: 0;
-}
-.main::-webkit-scrollbar-track {
-  background: red;
-  border-radius: 0.4rem;
+	display: none;
 }
 .main > ::slotted(img:only-child),
 .main > ::slotted(iframe:only-child) {
@@ -159,6 +174,7 @@ class DeviceFrame extends HTMLElement {
 	background: var(--df-theme);
 	content: '';
 	height: var(--df-padding-start);
+	left: 0;
 	position: absolute;
 	top: 0;
 	width: 100%;
@@ -220,8 +236,8 @@ class DeviceFrame extends HTMLElement {
 				<div class="hed-right">
 					${
 						model === "iphone"
-							? `<svg width="76" height="13" fill="none" xmlns="http://www.w3.org/2000/svg"><path opacity=".35" d="M48.528 4A3.472 3.472 0 0152 .528h17A3.472 3.472 0 0172.472 4v5A3.473 3.473 0 0169 12.473H52A3.473 3.473 0 0148.528 9V4z" stroke="currentColor" stroke-width="1.055"/><path opacity=".4" d="M74 5v4.22A2.29 2.29 0 0074 5z" fill="currentColor"/><path d="M50 4a2 2 0 012-2h17a2 2 0 012 2v5a2 2 0 01-2 2H52a2 2 0 01-2-2V4z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M33.5 2.588c2.467 0 4.84.967 6.627 2.702.134.134.35.132.482-.004l1.287-1.326a.37.37 0 00-.003-.518 11.953 11.953 0 00-16.786 0 .369.369 0 00-.003.518l1.287 1.326a.337.337 0 00.482.004 9.515 9.515 0 016.628-2.702zm.036 4.084a5.4 5.4 0 013.666 1.443.34.34 0 00.483-.006l1.285-1.326a.37.37 0 00-.005-.522 7.851 7.851 0 00-10.856 0 .37.37 0 00-.004.522l1.285 1.326a.34.34 0 00.482.006 5.4 5.4 0 013.664-1.443zm2.614 2.67a.36.36 0 01-.105.263l-2.223 2.29a.344.344 0 01-.494 0l-2.224-2.29a.36.36 0 01.011-.52 3.75 3.75 0 014.92 0 .36.36 0 01.115.258z" fill="currentColor"/><path d="M10 3a1 1 0 011-1h1a1 1 0 011 1v8a1 1 0 01-1 1h-1a1 1 0 01-1-1V3zM15 1a1 1 0 011-1h1a1 1 0 011 1v10a1 1 0 01-1 1h-1a1 1 0 01-1-1V1zM5 6.5a1 1 0 011-1h1a1 1 0 011 1V11a1 1 0 01-1 1H6a1 1 0 01-1-1V6.5zM0 9a1 1 0 011-1h1a1 1 0 011 1v2a1 1 0 01-1 1H1a1 1 0 01-1-1V9z" fill="currentColor"/></svg>`
-							: `<svg width="46" height="15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16.609 14.609h14.608V0L16.61 14.609zM8.681 14.688l8.667-10.727C17.013 3.71 13.674 1 8.674 1 3.666 1 .335 3.71 0 3.961l8.666 10.727.008.008.007-.008zM45.028 1.46h-1.22V0h-2.921v1.46h-1.22a.976.976 0 00-.971.972V13.63c0 .54.438.979.971.979h5.354c.54 0 .979-.439.979-.972V2.432a.976.976 0 00-.972-.971z" fill="currentColor"/></svg>`
+							? `<svg viewBox="0 0 76 13" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><path opacity=".35" d="M48.528 4A3.472 3.472 0 0152 .528h17A3.472 3.472 0 0172.472 4v5A3.473 3.473 0 0169 12.473H52A3.473 3.473 0 0148.528 9V4z" stroke="currentColor" stroke-width="1.055"/><path opacity=".4" d="M74 5v4.22A2.29 2.29 0 0074 5z" fill="currentColor"/><path d="M50 4a2 2 0 012-2h17a2 2 0 012 2v5a2 2 0 01-2 2H52a2 2 0 01-2-2V4z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M33.5 2.588c2.467 0 4.84.967 6.627 2.702.134.134.35.132.482-.004l1.287-1.326a.37.37 0 00-.003-.518 11.953 11.953 0 00-16.786 0 .369.369 0 00-.003.518l1.287 1.326a.337.337 0 00.482.004 9.515 9.515 0 016.628-2.702zm.036 4.084a5.4 5.4 0 013.666 1.443.34.34 0 00.483-.006l1.285-1.326a.37.37 0 00-.005-.522 7.851 7.851 0 00-10.856 0 .37.37 0 00-.004.522l1.285 1.326a.34.34 0 00.482.006 5.4 5.4 0 013.664-1.443zm2.614 2.67a.36.36 0 01-.105.263l-2.223 2.29a.344.344 0 01-.494 0l-2.224-2.29a.36.36 0 01.011-.52 3.75 3.75 0 014.92 0 .36.36 0 01.115.258z" fill="currentColor"/><path d="M10 3a1 1 0 011-1h1a1 1 0 011 1v8a1 1 0 01-1 1h-1a1 1 0 01-1-1V3zM15 1a1 1 0 011-1h1a1 1 0 011 1v10a1 1 0 01-1 1h-1a1 1 0 01-1-1V1zM5 6.5a1 1 0 011-1h1a1 1 0 011 1V11a1 1 0 01-1 1H6a1 1 0 01-1-1V6.5zM0 9a1 1 0 011-1h1a1 1 0 011 1v2a1 1 0 01-1 1H1a1 1 0 01-1-1V9z" fill="currentColor"/></svg>`
+							: `<svg viewBox="0 0 46 15" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16.609 14.609h14.608V0L16.61 14.609zM8.681 14.688l8.667-10.727C17.013 3.71 13.674 1 8.674 1 3.666 1 .335 3.71 0 3.961l8.666 10.727.008.008.007-.008zM45.028 1.46h-1.22V0h-2.921v1.46h-1.22a.976.976 0 00-.971.972V13.63c0 .54.438.979.971.979h5.354c.54 0 .979-.439.979-.972V2.432a.976.976 0 00-.972-.971z" fill="currentColor"/></svg>`
 					}
 				</div>
 			</div>

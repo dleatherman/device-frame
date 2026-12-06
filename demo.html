@@ -48,6 +48,29 @@
 		.demo-slider > * {
 			scroll-snap-align: start;
 		}
+		.demo-ladder {
+			align-items: end;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 2em;
+			margin: 2em 0;
+		}
+		.demo-ladder figure {
+			margin: 0;
+		}
+		.demo-ladder figcaption {
+			font-size: .875rem;
+			margin-top: .5em;
+			text-align: center;
+		}
+		.demo-resizable {
+			border: 1px dashed currentColor;
+			max-width: 100%;
+			overflow: hidden;
+			padding: 1em;
+			resize: horizontal;
+			width: 20rem;
+		}
 		</style>
 		<script type="module" src="./device-frame.js"></script>
 	</head>
@@ -57,6 +80,23 @@
 		</header>
 		<main>
 			<p>Used in demos as a way to fake a iPhone or Pixel device frame. Go back to the <a href="https://github.com/dleatherman/device-frame">source code on GitHub</a>.</p>
+			<h2>Sizes</h2>
+			<p>The frame, island, status bar and icons all scale with the width of the element.</p>
+			<div class="demo-ladder">
+				<figure><device-frame style="width: 120px" padded footer="bar"></device-frame><figcaption>120px</figcaption></figure>
+				<figure><device-frame style="width: 180px" padded footer="bar"></device-frame><figcaption>180px</figcaption></figure>
+				<figure><device-frame style="width: 260px" padded footer="bar"></device-frame><figcaption>260px</figcaption></figure>
+				<figure><device-frame style="width: 400px" padded footer="bar"></device-frame><figcaption>400px</figcaption></figure>
+				<figure><device-frame model="pixel" style="width: 140px" padded></device-frame><figcaption>Pixel 140px</figcaption></figure>
+				<figure><device-frame model="pixel" style="width: 300px" padded></device-frame><figcaption>Pixel 300px</figcaption></figure>
+			</div>
+			<p>Drag the corner of this box to resize the frame:</p>
+			<div class="demo-resizable">
+				<device-frame padded footer="bar" theme="rebeccapurple">
+					<p>Resize me</p>
+				</device-frame>
+			</div>
+			<h2>Options</h2>
 			<div class="demo-layout">
 				<device-frame>
 					<p>This is the default</p>
