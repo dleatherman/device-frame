@@ -181,6 +181,9 @@ class DeviceFrame extends HTMLElement {
 .main::-webkit-scrollbar {
 	display: none;
 }
+.stage {
+	height: 100%;
+}
 .screen {
 	--df-safe-top: calc(var(--df-safe-top-points) * var(--df-u));
 	--df-safe-bottom: calc(var(--df-safe-bottom-points) * var(--df-u));
@@ -188,8 +191,10 @@ class DeviceFrame extends HTMLElement {
 }
 :host([${DeviceFrame.attrs.viewport}]) .screen {
 	--df-u: 1px;
+	height: calc(100% / var(--df-scale, 1));
+	transform: scale(var(--df-scale, 1));
+	transform-origin: 0 0;
 	width: calc(var(--df-viewport-width) * 1px);
-	zoom: var(--df-scale, 1);
 }
 ::slotted(img:only-child),
 ::slotted(iframe:only-child) {
@@ -282,7 +287,7 @@ class DeviceFrame extends HTMLElement {
 				<div class="hed-island"></div>
 				<div class="hed-right"></div>
 			</div>
-			<div class="main"><div class="screen"><slot></slot></div></div>
+			<div class="main"><div class="stage"><div class="screen"><slot></slot></div></div></div>
 		</div>`;
 
 		this.updateModel();
